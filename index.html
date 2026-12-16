@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Election Result Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background: #f4f6f9; color: #222; }
+    h1, h2, h3 { margin-top: 0; }
+    .card { background: #fff; padding: 16px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 20px; }
+    .row { display: flex; gap: 20px; flex-wrap: wrap; }
+    .col { flex: 1; min-width: 300px; }
+    input, select, button { padding: 8px 12px; font-size: 14px; margin-right: 8px; }
+    button { background: #0056b3; color: #fff; border: none; border-radius: 4px; cursor: pointer; }
+    button:hover { background: #004085; }
+    button.danger { background: #c82333; }
+    .status { font-weight: bold; margin-top: 10px; color: #0056b3; }
+    .summary-grid { display: flex; gap: 15px; flex-wrap: wrap; }
+    .stat-box { flex: 1; min-width: 180px; background: #eef3f8; padding: 12px; border-radius: 6px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+    th { background: #f0f0f0; }
+  </style>
+</head>
+<body>
+
+  <h1>Election Result Dashboard</h1>
+
+  <!-- 1. Join Session & Fetch Controls -->
+  <div class="card">
+    <h3>1. Team Session & Live Vote Counting</h3>
+    <div>
+      <input type="text" id="userIdInput" value="60395189-9f78-4101-8ae3-ba3fe9711800" size="40" placeholder="Enter Team userId" />
+      <button onclick="registerSession()">Register New</button>
+      <button onclick="joinSession()">Join Constituency</button>
+      <button class="danger" onclick="resetLocalData()">Reset Local Votes</button>
+    </div>
+    <br />
+    <div>
+      <label for="boothSelect"><strong>Select Booth:</strong></label>
+      <select id="boothSelect" onchange="renderDashboard()"></select>
+      <button onclick="fetchNextBatch()">Fetch Next Batch</button>
+    </div>
+    <div id="statusMsg" class="status">Status: Click "Join Constituency" to load booths and candidates.</div>
+  </div>
+
+  <!-- 2. Overall Constituency State -->
+  <div class="card">
+    <h2 id="constituencyTitle">2. Constituency Overview</h2>
+    <div class="summary-grid">
+      <div class="stat-box"><div>Total Votes Counted</div><h3 id="totalVotes">0</h3></div>
+      <div class="stat-box"><div>Leading Candidate / Party</div><h3 id="leaderName">-</h3></div>
+      <div class="stat-box"><div>Victory Margin</div><h3 id="leadMargin">0</h3></div>
+    </div>
+  </div>
+
+  <!-- 3. Overall Party Performance -->
+  <div class="row">
+    <div class="col card">
+      <h3>3. Overall Party Performance (All Counted Booths)</h3>
+      <canvas id="overallPartyChart"></canvas>
+    </div>
+    <div class="col card">
+      <h3>4. Top Booths for Selected Party</h3>
+      <label for="partySelect"><strong>Select Party/Candidate:</strong></label>
+      <select id="partySelect" onchange="renderDashboard()"></select>
+      <table>
+        <thead><tr><th>Rank</th><th>Booth ID</th><th>Votes</th></tr></thead>
+        <tbody id="topBoothsTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 4. Selected Booth Breakdown -->
+  <div class="row">
+    <div class="col card">
+      <h3>5. Selected Booth Vote Chart</h3>
+      <canvas id="boothChart"></canvas>
+    </div>
+    <div class="col card">
+      <h3>6. Top Parties in Selected Booth</h3>
+      <table>
+        <thead><tr><th>Rank</th><th>Candidate / Party</th><th>Votes</th></tr></thead>
+        <tbody id="topPartiesBoothTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+<script>
+  const API_BASE = "/api";
+  let state = JSON.parse(localStorage.getItem("electionState")) || {
+    userId: "",
+    constituencyName: "Constituency Overview",
+    candidates: [],
+    booths: [],
+    votesByBooth: {}
+  };
+
+  let overallChartInstance = null;
+  let boothChartInstance = null;
+
+  function saveState() {
+    localStorage.setItem("electionState", JSON.stringify(state));
+  }
+
+  function resetLocalData() {
+    localStorage.removeItem("electionState");
+    location.reload();
+  }
+  async function registerSession() {
+  setStatus("Registering new session...");
+  try {
+    const res = await fetch(`${API_BASE}/register`, {
+      method: "GET",
+      credentials: "include"
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Failed to register");
+
+    const c = data.constituency || data;
+    state.userId = data.userId;
+    state.constituencyName = c.name || "Constituency";
+    state.candidates = c.candidates || [];
+    state.booths = c.booths || [];
+    state.votesByBooth = {};
+    document.getElementById("userIdInput").value = data.userId;
+    saveState();
+    populateDropdowns();
+    renderDashboard();
+    setStatus(`Registered! New userId: ${data.userId} (${state.booths.length} booths loaded).`);
+  } catch (err) {
+    setStatus(`Error: ${err.message}`);
+  }
+}
+
+  async function joinSession() {
+    const userId = document.getElementById("userIdInput").value.trim();
+    if (!userId) return alert("Please enter a userId.");
+    setStatus("Joining session...");
+
+    try {
+      const res = await fetch(`${API_BASE}/join?userId=${encodeURIComponent(userId)}`, {
+        method: "GET",
+        credentials: "include"
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to join");
+
+      const c = data.constituency || data;
+      state.userId = userId;
+      state.constituencyName = c.name || "Constituency";
+      state.candidates = c.candidates || [];
+      state.booths = c.booths || [];
+      saveState();
+      populateDropdowns();
+      renderDashboard();
+      setStatus(`Joined "${state.constituencyName}" (${state.booths.length} booths loaded).`);
+    } catch (err) {
+      setStatus(`Error: ${err.message}`);
+    }
+  }
+
+  async function fetchNextBatch() {
+    const boothId = document.getElementById("boothSelect").value;
+    if (!boothId) return alert("Join a constituency and select a booth first.");
+    setStatus(`Fetching next batch for Booth ${boothId}...`);
+
+    try {
+      const res = await fetch(`${API_BASE}/get-next-batch?boothId=${encodeURIComponent(boothId)}`, {
+        method: "GET",
+        credentials: "include"
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Error fetching batch");
+
+      const msg = data.message || "";
+      const votes = data.votes || data.batch || [];
+
+      if (votes.length > 0) {
+        if (!state.votesByBooth[boothId]) state.votesByBooth[boothId] = {};
+        votes.forEach(v => {
+          const name = typeof v === "string" ? v : (v.candidate || v.party || JSON.stringify(v));
+          state.votesByBooth[boothId][name] = (state.votesByBooth[boothId][name] || 0) + 1;
+        });
+        saveState();
+        renderDashboard();
+        setStatus(`Booth ${boothId}: ${msg || votes.length + " votes fetched"} (Appended without double-counting).`);
+      } else {
+        setStatus(`Booth ${boothId}: ${msg || "Not ready or DONE — try another booth."}`);
+      }
+    } catch (err) {
+      setStatus(`Error: ${err.message}`);
+    }
+  }
+
+  function populateDropdowns() {
+    const boothSelect = document.getElementById("boothSelect");
+    const partySelect = document.getElementById("partySelect");
+    const prevBooth = boothSelect.value;
+    const prevParty = partySelect.value;
+
+    boothSelect.innerHTML = state.booths.map(b =>
+      `<option value="${b.id}">Booth ${b.id} (Polled: ${b.numPolled})</option>`
+    ).join("");
+    if (prevBooth) boothSelect.value = prevBooth;
+
+    partySelect.innerHTML = state.candidates.map(c =>
+      `<option value="${c}">${c}</option>`
+    ).join("");
+    if (prevParty) partySelect.value = prevParty;
+  }
+
+  function renderDashboard() {
+    document.getElementById("constituencyTitle").innerText = `2. ${state.constituencyName} — Overall State`;
+
+    const totalByCandidate = {};
+    state.candidates.forEach(c => totalByCandidate[c] = 0);
+    let grandTotal = 0;
+
+    Object.values(state.votesByBooth).forEach(boothCounts => {
+      Object.entries(boothCounts).forEach(([cand, count]) => {
+        totalByCandidate[cand] = (totalByCandidate[cand] || 0) + count;
+        grandTotal += count;
+      });
+    });
+
+    const sortedCandidates = Object.entries(totalByCandidate).sort((a, b) => b[1] - a[1]);
+    document.getElementById("totalVotes").innerText = grandTotal;
+
+    if (sortedCandidates.length > 0 && grandTotal > 0) {
+      const leader = sortedCandidates[0];
+      const runnerUp = sortedCandidates[1] || ["None", 0];
+      document.getElementById("leaderName").innerText = `${leader[0]} (${leader[1]})`;
+      document.getElementById("leadMargin").innerText = `${leader[1] - runnerUp[1]} votes`;
+    } else {
+      document.getElementById("leaderName").innerText = "-";
+      document.getElementById("leadMargin").innerText = "0";
+    }
+
+    const overallCtx = document.getElementById("overallPartyChart").getContext("2d");
+    if (overallChartInstance) overallChartInstance.destroy();
+    overallChartInstance = new Chart(overallCtx, {
+      type: "bar",
+      data: {
+        labels: sortedCandidates.map(x => x[0]),
+        datasets: [{ label: "Total Votes", data: sortedCandidates.map(x => x[1]), backgroundColor: "#0056b3" }]
+      }
+    });
+
+    const selectedParty = document.getElementById("partySelect").value;
+    const boothRanking = state.booths.map(b => ({
+      id: b.id,
+      votes: (state.votesByBooth[b.id] && state.votesByBooth[b.id][selectedParty]) || 0
+    })).sort((a, b) => b.votes - a.votes);
+
+    document.getElementById("topBoothsTable").innerHTML = boothRanking.slice(0, 5).map((b, i) =>
+      `<tr><td>${i + 1}</td><td>Booth ${b.id}</td><td>${b.votes}</td></tr>`
+    ).join("");
+
+    const selectedBooth = document.getElementById("boothSelect").value;
+    const boothCounts = state.votesByBooth[selectedBooth] || {};
+    const sortedBoothParties = state.candidates.map(c => [c, boothCounts[c] || 0]).sort((a, b) => b[1] - a[1]);
+
+    document.getElementById("topPartiesBoothTable").innerHTML = sortedBoothParties.map((p, i) =>
+      `<tr><td>${i + 1}</td><td>${p[0]}</td><td>${p[1]}</td></tr>`
+    ).join("");
+
+    const boothCtx = document.getElementById("boothChart").getContext("2d");
+    if (boothChartInstance) boothChartInstance.destroy();
+    boothChartInstance = new Chart(boothCtx, {
+      type: "pie",
+      data: {
+        labels: sortedBoothParties.map(x => x[0]),
+        datasets: [{
+          data: sortedBoothParties.map(x => x[1]),
+          backgroundColor: ["#0056b3", "#28a745", "#ffc107", "#dc3545", "#6f42c1", "#17a2b8"]
+        }]
+      }
+    });
+  }
+
+  function setStatus(text) {
+    document.getElementById("statusMsg").innerText = `Status: ${text}`;
+  }
+
+  if (state.booths.length > 0) {
+    document.getElementById("userIdInput").value = state.userId;
+    populateDropdowns();
+    renderDashboard();
+  }
+</script>
+</body>
+</html>
