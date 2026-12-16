@@ -1,4 +1,5 @@
-from http.server import HTTPServer, SimpleHTTPRequestHandler
+import os
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 import urllib.request
 import http.cookiejar
 
@@ -24,5 +25,7 @@ class ProxyHandler(SimpleHTTPRequestHandler):
         else:
             super().do_GET()
 
-print("Running at http://localhost:8000")
-HTTPServer(("0.0.0.0", 8000), ProxyHandler).serve_forever()
+if __name__ == "__main__":
+    port = int(os.environ.get("PORT", 8000))
+    print(f"Running at http://0.0.0.0:{port}")
+    ThreadingHTTPServer(("0.0.0.0", port), ProxyHandler).serve_forever()
