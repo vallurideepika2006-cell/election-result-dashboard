@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Election Result Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      margin: 0;
+      padding: 16px 24px;
+      background: #eef2f7;
+      color: #1e293b;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow: hidden;
+    }
+
+    /* Top Control Header */
+    .top-bar {
+      background: #ffffff;
+      padding: 14px 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .top-bar h1 { margin: 0; font-size: 20px; color: #0f172a; }
+    .controls-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    input, select, button {
+      padding: 8px 12px;
+      font-size: 13px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+    }
+    button {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    button:hover { background: #1d4ed8; }
+    button.secondary { background: #475569; }
+    button.secondary:hover { background: #334155; }
+    button.danger { background: #dc2626; }
+    button.danger:hover { background: #b91c1c; }
+
+    .status-strip {
+      width: 100%;
+      font-size: 13px;
+      font-weight: 600;
+      color: #2563eb;
+      padding-top: 4px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    /* Main Slide Viewport (Fills remaining height, zero empty space) */
+    .slide-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .slide {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 0;
+    }
+    .slide.active { display: flex; }
+
+    .card {
+      background: #ffffff;
+      padding: 18px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .card h2, .card h3 { margin: 0 0 12px 0; font-size: 17px; color: #0f172a; }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .kpi-box {
+      background: linear-gradient(135deg, #f8fafc, #eff6ff);
+      border: 1px solid #dbeafe;
+      padding: 16px;
+      border-radius: 8px;
+    }
+    .kpi-label { font-size: 12px; text-transform: uppercase; color: #64748b; font-weight: 700; }
+    .kpi-value { font-size: 24px; font-weight: 800; color: #0f172a; margin-top: 6px; }
+
+    /* Two-column full-height split */
+    .split-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 14px;
+      min-height: 0;
+    }
+    .chart-wrapper {
+      flex: 1;
+      position: relative;
+      min-height: 0;
+      width: 100%;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { border-bottom: 1px solid #e2e8f0; padding: 10px 8px; text-align: left; }
+    th { background: #f8fafc; color: #475569; font-weight: 700; }
+
+    /* Bottom Arrow Navigation Bar */
+    .nav-footer {
+      background: #ffffff;
+      padding: 10px 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-btn {
+      padding: 9px 20px;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-btn:disabled { background: #cbd5e1; cursor: not-allowed; }
+    .page-indicator { font-weight: 700; font-size: 14px; color: #334155; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Controls -->
+  <div class="top-bar">
+    <h1>Election Result Dashboard</h1>
+    <div class="controls-group">
+      <input type="text" id="userIdInput" value="994ddc76-0176-47c9-8bcc-544af2d833a9" size="36" placeholder="Team userId" />
+      <button onclick="registerSession()">Register New</button>
+      <button class="secondary" onclick="joinSession()">Join</button>
+      <select id="boothSelect" onchange="renderDashboard()"></select>
+      <button onclick="fetchNextBatch()">Fetch Next Batch</button>
+      <button class="danger" onclick="resetLocalData()">Reset</button>
+    </div>
+    <div id="statusMsg" class="status-strip">Status: Ready. Use arrows below or keyboard ← / → to switch views.</div>
+  </div>
+
+  <!-- Slide Container -->
+  <div class="slide-container">
+
+    <!-- VIEW 1: Constituency Overview + Live Standings -->
+    <div id="view0" class="slide active">
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-label">Constituency</div>
+          <div class="kpi-value" id="constituencyNameBox">-</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Total Votes Counted</div>
+          <div class="kpi-value" id="totalVotes">0</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Leading Party</div>
+          <div class="kpi-value" id="leaderName">-</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Victory Margin</div>
+          <div class="kpi-value" id="leadMargin">0</div>
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <div class="card">
+          <h3>Live Constituency Vote Standings</h3>
+          <div class="chart-wrapper"><canvas id="overviewBarChart"></canvas></div>
+        </div>
+        <div class="card">
+          <h3>Constituency Leaderboard</h3>
+          <table>
+            <thead><tr><th>Rank</th><th>Party / Candidate</th><th>Total Votes</th><th>Vote Share</th></tr></thead>
+            <tbody id="overviewLeaderboardTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 2: Party Performance & Top Booths -->
+    <div id="view1" class="slide">
+      <div class="split-grid">
+        <div class="card">
+          <h3>Overall Party Vote Distribution</h3>
+          <div class="chart-wrapper"><canvas id="partyDoughnutChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <h3 style="margin:0;">Top 5 Booths for Party</h3>
+            <select id="partySelect" onchange="renderDashboard()"></select>
+          </div>
+          <table>
+            <thead><tr><th>Rank</th><th>Booth ID</th><th>Polled Capacity</th><th>Party Votes</th></tr></thead>
+            <tbody id="topBoothsTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 3: Selected Booth Breakdown -->
+    <div id="view2" class="slide">
+      <div class="split-grid">
+        <div class="card">
+          <h3 id="boothChartTitle">Selected Booth Vote Share</h3>
+          <div class="chart-wrapper"><canvas id="boothPieChart"></canvas></div>
+        </div>
+        <div class="card">
+          <h3>Party Rankings in Selected Booth</h3>
+          <table>
+            <thead><tr><th>Rank</th><th>Candidate / Party</th><th>Booth Votes</th></tr></thead>
+            <tbody id="topPartiesBoothTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bottom Left/Right Arrow Navigation -->
+  <div class="nav-footer">
+    <button id="prevBtn" class="nav-btn secondary" onclick="changeSlide(-1)">&#8592; Previous</button>
+    <div id="pageIndicator" class="page-indicator">1 / 3 — Constituency Overview</div>
+    <button id="nextBtn" class="nav-btn" onclick="changeSlide(1)">Next &#8594;</button>
+  </div>
+
+<script>
+  const API_BASE = "/api";
+  const SLIDE_TITLES = [
+    "1 / 3 — Constituency Overview",
+    "2 / 3 — Party Performance & Top Booths",
+    "3 / 3 — Selected Booth Breakdown"
+  ];
+  let currentSlide = 0;
+
+  let state = JSON.parse(localStorage.getItem("electionState")) || {
+    userId: "",
+    constituencyName: "-",
+    candidates: [],
+    booths: [],
+    votesByBooth: {}
+  };
+
+  let overviewChart = null;
+  let partyChart = null;
+  let boothChart = null;
+
+  function changeSlide(step) {
+    currentSlide = Math.max(0, Math.min(SLIDE_TITLES.length - 1, currentSlide + step));
+    document.querySelectorAll(".slide").forEach((el, idx) => {
+      el.classList.toggle("active", idx === currentSlide);
+    });
+    document.getElementById("pageIndicator").innerText = SLIDE_TITLES[currentSlide];
+    document.getElementById("prevBtn").disabled = currentSlide === 0;
+    document.getElementById("nextBtn").disabled = currentSlide === SLIDE_TITLES.length - 1;
+    renderDashboard();
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") changeSlide(1);
+    if (e.key === "ArrowLeft") changeSlide(-1);
+  });
+
+  function saveState() {
+    localStorage.setItem("electionState", JSON.stringify(state));
+  }
+
+  function resetLocalData() {
+    localStorage.removeItem("electionState");
+    location.reload();
+  }
+
+  async function registerSession() {
+    setStatus("Registering new session...");
+    try {
+      const res = await fetch(`${API_BASE}/register`, { method: "GET", credentials: "include" });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to register");
+
+      const c = data.constituency || data;
+      state.userId = data.userId;
+      state.constituencyName = c.name || "Constituency";
+      state.candidates = c.candidates || [];
+      state.booths = c.booths || [];
+      state.votesByBooth = {};
+      document.getElementById("userIdInput").value = data.userId;
+      saveState();
+      populateDropdowns();
+      renderDashboard();
+      setStatus(`Registered! New userId: ${data.userId} (${state.booths.length} booths loaded).`);
+    } catch (err) {
+      setStatus(`Error: ${err.message}`);
+    }
+  }
+
+  async function joinSession() {
+    const userId = document.getElementById("userIdInput").value.trim();
+    if (!userId) return alert("Please enter a userId.");
+    setStatus("Joining session...");
+
+    try {
+      const res = await fetch(`${API_BASE}/join?userId=${encodeURIComponent(userId)}`, {
+        method: "GET",
+        credentials: "include"
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to join");
+
+      const c = data.constituency || data;
+      state.userId = userId;
+      state.constituencyName = c.name || "Constituency";
+      state.candidates = c.candidates || [];
+      state.booths = c.booths || [];
+      saveState();
+      populateDropdowns();
+      renderDashboard();
+      setStatus(`Joined "${state.constituencyName}" (${state.booths.length} booths loaded).`);
+    } catch (err) {
+      setStatus(`Error: ${err.message}`);
+    }
+  }
+
+  async function fetchNextBatch() {
+    const boothId = document.getElementById("boothSelect").value;
+    if (!boothId) return alert("Register or join a constituency first.");
+    setStatus(`Fetching next batch for Booth ${boothId}...`);
+
+    try {
+      const res = await fetch(`${API_BASE}/get-next-batch?boothId=${encodeURIComponent(boothId)}`, {
+        method: "GET",
+        credentials: "include"
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Error fetching batch");
+
+      const msg = data.message || "";
+      const votes = data.votes || data.batch || [];
+
+      if (votes.length > 0) {
+        if (!state.votesByBooth[boothId]) state.votesByBooth[boothId] = {};
+        votes.forEach(v => {
+          const name = typeof v === "string" ? v : (v.candidate || v.party || JSON.stringify(v));
+          state.votesByBooth[boothId][name] = (state.votesByBooth[boothId][name] || 0) + 1;
+        });
+        saveState();
+        renderDashboard();
+        setStatus(`Booth ${boothId}: ${msg || votes.length + " votes fetched"}.`);
+      } else {
+        setStatus(`Booth ${boothId}: ${msg || "Not ready or DONE — try another booth."}`);
+      }
+    } catch (err) {
+      setStatus(`Error: ${err.message}`);
+    }
+  }
+
+  function populateDropdowns() {
+    const boothSelect = document.getElementById("boothSelect");
+    const partySelect = document.getElementById("partySelect");
+    const prevBooth = boothSelect.value;
+    const prevParty = partySelect.value;
+
+    boothSelect.innerHTML = state.booths.map(b =>
+      `<option value="${b.id}">Booth ${b.id} (Polled: ${b.numPolled})</option>`
+    ).join("");
+    if (prevBooth) boothSelect.value = prevBooth;
+
+    partySelect.innerHTML = state.candidates.map(c =>
+      `<option value="${c}">${c}</option>`
+    ).join("");
+    if (prevParty) partySelect.value = prevParty;
+  }
+
+  function renderDashboard() {
+    document.getElementById("constituencyNameBox").innerText = state.constituencyName || "-";
+
+    const totalByCandidate = {};
+    state.candidates.forEach(c => totalByCandidate[c] = 0);
+    let grandTotal = 0;
+
+    Object.values(state.votesByBooth).forEach(boothCounts => {
+      Object.entries(boothCounts).forEach(([cand, count]) => {
+        totalByCandidate[cand] = (totalByCandidate[cand] || 0) + count;
+        grandTotal += count;
+      });
+    });
+
+    const sortedCandidates = Object.entries(totalByCandidate).sort((a, b) => b[1] - a[1]);
+    document.getElementById("totalVotes").innerText = grandTotal.toLocaleString();
+
+    if (sortedCandidates.length > 0 && grandTotal > 0) {
+      const leader = sortedCandidates[0];
+      const runnerUp = sortedCandidates[1] || ["None", 0];
+      document.getElementById("leaderName").innerText = `${leader[0]} (${leader[1]})`;
+      document.getElementById("leadMargin").innerText = `${(leader[1] - runnerUp[1]).toLocaleString()} votes`;
+    } else {
+      document.getElementById("leaderName").innerText = "-";
+      document.getElementById("leadMargin").innerText = "0";
+    }
+
+    const palette = ["#2563eb", "#16a34a", "#eab308", "#dc2626", "#7c3aed", "#0891b2"];
+
+    // View 1: Overview Bar + Leaderboard
+    document.getElementById("overviewLeaderboardTable").innerHTML = sortedCandidates.map((c, i) => {
+      const pct = grandTotal > 0 ? ((c[1] / grandTotal) * 100).toFixed(1) : "0.0";
+      return `<tr><td>${i + 1}</td><td><strong>${c[0]}</strong></td><td>${c[1]}</td><td>${pct}%</td></tr>`;
+    }).join("");
+
+    const ovCtx = document.getElementById("overviewBarChart").getContext("2d");
+    if (overviewChart) overviewChart.destroy();
+    overviewChart = new Chart(ovCtx, {
+      type: "bar",
+      data: {
+        labels: sortedCandidates.map(x => x[0]),
+        datasets: [{ label: "Votes", data: sortedCandidates.map(x => x[1]), backgroundColor: palette }]
+      },
+      options: { responsive: true, maintainAspectRatio: false }
+    });
+
+    // View 2: Party Doughnut + Top Booths
+    const pCtx = document.getElementById("partyDoughnutChart").getContext("2d");
+    if (partyChart) partyChart.destroy();
+    partyChart = new Chart(pCtx, {
+      type: "doughnut",
+      data: {
+        labels: sortedCandidates.map(x => x[0]),
+        datasets: [{ data: sortedCandidates.map(x => x[1]), backgroundColor: palette }]
+      },
+      options: { responsive: true, maintainAspectRatio: false }
+    });
+
+    const selectedParty = document.getElementById("partySelect").value;
+    const boothRanking = state.booths.map(b => ({
+      id: b.id,
+      polled: b.numPolled,
+      votes: (state.votesByBooth[b.id] && state.votesByBooth[b.id][selectedParty]) || 0
+    })).sort((a, b) => b.votes - a.votes);
+
+    document.getElementById("topBoothsTable").innerHTML = boothRanking.slice(0, 7).map((b, i) =>
+      `<tr><td>${i + 1}</td><td>Booth ${b.id}</td><td>${b.polled}</td><td><strong>${b.votes}</strong></td></tr>`
+    ).join("");
+
+    // View 3: Selected Booth Pie + Table
+    const selectedBooth = document.getElementById("boothSelect").value;
+    document.getElementById("boothChartTitle").innerText = selectedBooth
+      ? `Booth ${selectedBooth} — Vote Breakdown`
+      : "Selected Booth Vote Share";
+
+    const boothCounts = state.votesByBooth[selectedBooth] || {};
+    const sortedBoothParties = state.candidates.map(c => [c, boothCounts[c] || 0]).sort((a, b) => b[1] - a[1]);
+
+    document.getElementById("topPartiesBoothTable").innerHTML = sortedBoothParties.map((p, i) =>
+      `<tr><td>${i + 1}</td><td><strong>${p[0]}</strong></td><td>${p[1]}</td></tr>`
+    ).join("");
+
+    const bCtx = document.getElementById("boothPieChart").getContext("2d");
+    if (boothChart) boothChart.destroy();
+    boothChart = new Chart(bCtx, {
+      type: "pie",
+      data: {
+        labels: sortedBoothParties.map(x => x[0]),
+        datasets: [{ data: sortedBoothParties.map(x => x[1]), backgroundColor: palette }]
+      },
+      options: { responsive: true, maintainAspectRatio: false }
+    });
+  }
+
+  function setStatus(text) {
+    document.getElementById("statusMsg").innerText = `Status: ${text}`;
+  }
+
+  changeSlide(0);
+  if (state.booths.length > 0) {
+    document.getElementById("userIdInput").value = state.userId;
+    populateDropdowns();
+    renderDashboard();
+  }
+</script>
+</body>
+</html>
