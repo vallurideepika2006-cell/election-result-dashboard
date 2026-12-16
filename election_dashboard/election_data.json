@@ -1,0 +1,828 @@
+{
+  "userId": "30aad323-fa66-46e0-9714-884a3ed135e5",
+  "constituency": {
+    "userId": "30aad323-fa66-46e0-9714-884a3ed135e5",
+    "constituency": {
+      "id": "0d7d5c16-8167-4eb8-a61d-37f5d1b30196",
+      "name": "Vijayawada Central",
+      "candidates": [
+        "YSRCP",
+        "TDP",
+        "CPM",
+        "BJP",
+        "INC",
+        "IND"
+      ],
+      "booths": [
+        {
+          "id": 1,
+          "numPolled": 551
+        },
+        {
+          "id": 2,
+          "numPolled": 785
+        },
+        {
+          "id": 3,
+          "numPolled": 1166
+        },
+        {
+          "id": 4,
+          "numPolled": 930
+        },
+        {
+          "id": 5,
+          "numPolled": 1320
+        },
+        {
+          "id": 6,
+          "numPolled": 1057
+        },
+        {
+          "id": 7,
+          "numPolled": 563
+        },
+        {
+          "id": 8,
+          "numPolled": 796
+        },
+        {
+          "id": 9,
+          "numPolled": 1031
+        },
+        {
+          "id": 10,
+          "numPolled": 1233
+        },
+        {
+          "id": 11,
+          "numPolled": 1475
+        },
+        {
+          "id": 12,
+          "numPolled": 842
+        },
+        {
+          "id": 13,
+          "numPolled": 935
+        },
+        {
+          "id": 14,
+          "numPolled": 546
+        },
+        {
+          "id": 15,
+          "numPolled": 1464
+        },
+        {
+          "id": 16,
+          "numPolled": 981
+        },
+        {
+          "id": 17,
+          "numPolled": 1117
+        },
+        {
+          "id": 18,
+          "numPolled": 1380
+        },
+        {
+          "id": 19,
+          "numPolled": 689
+        },
+        {
+          "id": 20,
+          "numPolled": 782
+        },
+        {
+          "id": 21,
+          "numPolled": 926
+        },
+        {
+          "id": 22,
+          "numPolled": 706
+        },
+        {
+          "id": 23,
+          "numPolled": 1315
+        },
+        {
+          "id": 24,
+          "numPolled": 737
+        },
+        {
+          "id": 25,
+          "numPolled": 925
+        },
+        {
+          "id": 26,
+          "numPolled": 708
+        },
+        {
+          "id": 27,
+          "numPolled": 1263
+        },
+        {
+          "id": 28,
+          "numPolled": 1054
+        },
+        {
+          "id": 29,
+          "numPolled": 965
+        },
+        {
+          "id": 30,
+          "numPolled": 1332
+        },
+        {
+          "id": 31,
+          "numPolled": 773
+        },
+        {
+          "id": 32,
+          "numPolled": 889
+        },
+        {
+          "id": 33,
+          "numPolled": 954
+        },
+        {
+          "id": 34,
+          "numPolled": 1169
+        },
+        {
+          "id": 35,
+          "numPolled": 1462
+        },
+        {
+          "id": 36,
+          "numPolled": 1460
+        },
+        {
+          "id": 37,
+          "numPolled": 785
+        },
+        {
+          "id": 38,
+          "numPolled": 1508
+        },
+        {
+          "id": 39,
+          "numPolled": 538
+        },
+        {
+          "id": 40,
+          "numPolled": 809
+        },
+        {
+          "id": 41,
+          "numPolled": 741
+        },
+        {
+          "id": 42,
+          "numPolled": 747
+        },
+        {
+          "id": 43,
+          "numPolled": 583
+        },
+        {
+          "id": 44,
+          "numPolled": 785
+        },
+        {
+          "id": 45,
+          "numPolled": 1210
+        },
+        {
+          "id": 46,
+          "numPolled": 1482
+        },
+        {
+          "id": 47,
+          "numPolled": 915
+        },
+        {
+          "id": 48,
+          "numPolled": 1147
+        },
+        {
+          "id": 49,
+          "numPolled": 681
+        },
+        {
+          "id": 50,
+          "numPolled": 1455
+        },
+        {
+          "id": 51,
+          "numPolled": 1477
+        },
+        {
+          "id": 52,
+          "numPolled": 752
+        },
+        {
+          "id": 53,
+          "numPolled": 887
+        },
+        {
+          "id": 54,
+          "numPolled": 1529
+        },
+        {
+          "id": 55,
+          "numPolled": 773
+        },
+        {
+          "id": 56,
+          "numPolled": 980
+        },
+        {
+          "id": 57,
+          "numPolled": 1252
+        },
+        {
+          "id": 58,
+          "numPolled": 1171
+        },
+        {
+          "id": 59,
+          "numPolled": 697
+        },
+        {
+          "id": 60,
+          "numPolled": 718
+        },
+        {
+          "id": 61,
+          "numPolled": 946
+        },
+        {
+          "id": 62,
+          "numPolled": 1557
+        },
+        {
+          "id": 63,
+          "numPolled": 1174
+        },
+        {
+          "id": 64,
+          "numPolled": 531
+        },
+        {
+          "id": 65,
+          "numPolled": 905
+        },
+        {
+          "id": 66,
+          "numPolled": 848
+        },
+        {
+          "id": 67,
+          "numPolled": 1041
+        },
+        {
+          "id": 68,
+          "numPolled": 1467
+        },
+        {
+          "id": 69,
+          "numPolled": 1245
+        },
+        {
+          "id": 70,
+          "numPolled": 805
+        },
+        {
+          "id": 71,
+          "numPolled": 626
+        },
+        {
+          "id": 72,
+          "numPolled": 1307
+        },
+        {
+          "id": 73,
+          "numPolled": 1214
+        },
+        {
+          "id": 74,
+          "numPolled": 1414
+        },
+        {
+          "id": 75,
+          "numPolled": 1328
+        },
+        {
+          "id": 76,
+          "numPolled": 618
+        },
+        {
+          "id": 77,
+          "numPolled": 1096
+        },
+        {
+          "id": 78,
+          "numPolled": 539
+        },
+        {
+          "id": 79,
+          "numPolled": 1119
+        },
+        {
+          "id": 80,
+          "numPolled": 1561
+        },
+        {
+          "id": 81,
+          "numPolled": 710
+        },
+        {
+          "id": 82,
+          "numPolled": 889
+        },
+        {
+          "id": 83,
+          "numPolled": 636
+        },
+        {
+          "id": 84,
+          "numPolled": 1261
+        },
+        {
+          "id": 85,
+          "numPolled": 1087
+        },
+        {
+          "id": 86,
+          "numPolled": 772
+        },
+        {
+          "id": 87,
+          "numPolled": 1091
+        },
+        {
+          "id": 88,
+          "numPolled": 653
+        },
+        {
+          "id": 89,
+          "numPolled": 1249
+        },
+        {
+          "id": 90,
+          "numPolled": 1332
+        },
+        {
+          "id": 91,
+          "numPolled": 919
+        },
+        {
+          "id": 92,
+          "numPolled": 1285
+        },
+        {
+          "id": 93,
+          "numPolled": 821
+        },
+        {
+          "id": 94,
+          "numPolled": 1122
+        },
+        {
+          "id": 95,
+          "numPolled": 1183
+        },
+        {
+          "id": 96,
+          "numPolled": 1017
+        },
+        {
+          "id": 97,
+          "numPolled": 1138
+        },
+        {
+          "id": 98,
+          "numPolled": 781
+        },
+        {
+          "id": 99,
+          "numPolled": 721
+        },
+        {
+          "id": 100,
+          "numPolled": 1385
+        },
+        {
+          "id": 101,
+          "numPolled": 876
+        },
+        {
+          "id": 102,
+          "numPolled": 1382
+        },
+        {
+          "id": 103,
+          "numPolled": 1231
+        },
+        {
+          "id": 104,
+          "numPolled": 538
+        },
+        {
+          "id": 105,
+          "numPolled": 653
+        },
+        {
+          "id": 106,
+          "numPolled": 554
+        },
+        {
+          "id": 107,
+          "numPolled": 1558
+        },
+        {
+          "id": 108,
+          "numPolled": 622
+        },
+        {
+          "id": 109,
+          "numPolled": 1566
+        },
+        {
+          "id": 110,
+          "numPolled": 1290
+        },
+        {
+          "id": 111,
+          "numPolled": 583
+        },
+        {
+          "id": 112,
+          "numPolled": 631
+        },
+        {
+          "id": 113,
+          "numPolled": 1041
+        },
+        {
+          "id": 114,
+          "numPolled": 902
+        },
+        {
+          "id": 115,
+          "numPolled": 996
+        },
+        {
+          "id": 116,
+          "numPolled": 964
+        },
+        {
+          "id": 117,
+          "numPolled": 702
+        },
+        {
+          "id": 118,
+          "numPolled": 557
+        },
+        {
+          "id": 119,
+          "numPolled": 1186
+        },
+        {
+          "id": 120,
+          "numPolled": 687
+        },
+        {
+          "id": 121,
+          "numPolled": 1332
+        },
+        {
+          "id": 122,
+          "numPolled": 678
+        },
+        {
+          "id": 123,
+          "numPolled": 965
+        },
+        {
+          "id": 124,
+          "numPolled": 995
+        },
+        {
+          "id": 125,
+          "numPolled": 932
+        },
+        {
+          "id": 126,
+          "numPolled": 976
+        },
+        {
+          "id": 127,
+          "numPolled": 1054
+        },
+        {
+          "id": 128,
+          "numPolled": 1289
+        },
+        {
+          "id": 129,
+          "numPolled": 1109
+        },
+        {
+          "id": 130,
+          "numPolled": 661
+        },
+        {
+          "id": 131,
+          "numPolled": 1126
+        },
+        {
+          "id": 132,
+          "numPolled": 976
+        },
+        {
+          "id": 133,
+          "numPolled": 1335
+        },
+        {
+          "id": 134,
+          "numPolled": 1064
+        },
+        {
+          "id": 135,
+          "numPolled": 626
+        },
+        {
+          "id": 136,
+          "numPolled": 593
+        },
+        {
+          "id": 137,
+          "numPolled": 871
+        },
+        {
+          "id": 138,
+          "numPolled": 676
+        },
+        {
+          "id": 139,
+          "numPolled": 1242
+        },
+        {
+          "id": 140,
+          "numPolled": 689
+        },
+        {
+          "id": 141,
+          "numPolled": 1396
+        },
+        {
+          "id": 142,
+          "numPolled": 863
+        },
+        {
+          "id": 143,
+          "numPolled": 894
+        },
+        {
+          "id": 144,
+          "numPolled": 866
+        },
+        {
+          "id": 145,
+          "numPolled": 1452
+        },
+        {
+          "id": 146,
+          "numPolled": 1204
+        },
+        {
+          "id": 147,
+          "numPolled": 1556
+        },
+        {
+          "id": 148,
+          "numPolled": 1398
+        },
+        {
+          "id": 149,
+          "numPolled": 1180
+        },
+        {
+          "id": 150,
+          "numPolled": 889
+        },
+        {
+          "id": 151,
+          "numPolled": 1513
+        },
+        {
+          "id": 152,
+          "numPolled": 1277
+        },
+        {
+          "id": 153,
+          "numPolled": 1561
+        },
+        {
+          "id": 154,
+          "numPolled": 723
+        },
+        {
+          "id": 155,
+          "numPolled": 1487
+        },
+        {
+          "id": 156,
+          "numPolled": 952
+        },
+        {
+          "id": 157,
+          "numPolled": 1046
+        },
+        {
+          "id": 158,
+          "numPolled": 872
+        },
+        {
+          "id": 159,
+          "numPolled": 948
+        },
+        {
+          "id": 160,
+          "numPolled": 1207
+        },
+        {
+          "id": 161,
+          "numPolled": 935
+        },
+        {
+          "id": 162,
+          "numPolled": 965
+        },
+        {
+          "id": 163,
+          "numPolled": 1220
+        },
+        {
+          "id": 164,
+          "numPolled": 610
+        },
+        {
+          "id": 165,
+          "numPolled": 814
+        },
+        {
+          "id": 166,
+          "numPolled": 988
+        },
+        {
+          "id": 167,
+          "numPolled": 1386
+        },
+        {
+          "id": 168,
+          "numPolled": 664
+        },
+        {
+          "id": 169,
+          "numPolled": 696
+        },
+        {
+          "id": 170,
+          "numPolled": 947
+        },
+        {
+          "id": 171,
+          "numPolled": 834
+        },
+        {
+          "id": 172,
+          "numPolled": 781
+        },
+        {
+          "id": 173,
+          "numPolled": 775
+        },
+        {
+          "id": 174,
+          "numPolled": 1331
+        },
+        {
+          "id": 175,
+          "numPolled": 641
+        },
+        {
+          "id": 176,
+          "numPolled": 1543
+        },
+        {
+          "id": 177,
+          "numPolled": 901
+        },
+        {
+          "id": 178,
+          "numPolled": 605
+        },
+        {
+          "id": 179,
+          "numPolled": 772
+        },
+        {
+          "id": 180,
+          "numPolled": 1285
+        },
+        {
+          "id": 181,
+          "numPolled": 1353
+        },
+        {
+          "id": 182,
+          "numPolled": 578
+        },
+        {
+          "id": 183,
+          "numPolled": 1150
+        },
+        {
+          "id": 184,
+          "numPolled": 1200
+        },
+        {
+          "id": 185,
+          "numPolled": 596
+        },
+        {
+          "id": 186,
+          "numPolled": 1184
+        },
+        {
+          "id": 187,
+          "numPolled": 1156
+        },
+        {
+          "id": 188,
+          "numPolled": 1492
+        },
+        {
+          "id": 189,
+          "numPolled": 1179
+        },
+        {
+          "id": 190,
+          "numPolled": 1139
+        },
+        {
+          "id": 191,
+          "numPolled": 703
+        },
+        {
+          "id": 192,
+          "numPolled": 722
+        },
+        {
+          "id": 193,
+          "numPolled": 1486
+        },
+        {
+          "id": 194,
+          "numPolled": 725
+        },
+        {
+          "id": 195,
+          "numPolled": 1452
+        },
+        {
+          "id": 196,
+          "numPolled": 657
+        },
+        {
+          "id": 197,
+          "numPolled": 1564
+        },
+        {
+          "id": 198,
+          "numPolled": 1501
+        },
+        {
+          "id": 199,
+          "numPolled": 1195
+        },
+        {
+          "id": 200,
+          "numPolled": 1494
+        }
+      ],
+      "numConstituents": 273822,
+      "numPolled": 203507
+    }
+  },
+  "votes": [],
+  "booth_status": {},
+  "batches_fetched": 0,
+  "cookies": {
+    "connect.sid": "s%3AbbHxyQZ3Hz1SMZXF6ckvfD6MvlelERn-.OijGWYgUv0%2BQUNVPnD9uRF4DBYrbTV4ZTifLH8K6uYc"
+  }
+}
